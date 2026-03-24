@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #e5e5e5;
+  --surface: #111111;
+  --surface-hover: #1a1a1a;
+  --surface-border: #222222;
+  --accent-green: #4ade80;
+  --accent-green-dim: #22c55e;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+  --text-primary: #e5e5e5;
+  --text-secondary: #737373;
+  --text-muted: #525252;
+  --terminal-bg: #0d0d0d;
+  --terminal-border: #1a1a1a;
+  --terminal-cursor: #4ade80;
+  --xp-bar-fill: #4ade80;
+  --xp-bar-bg: #1a1a1a;
+  --token-green: #4ade80;
+  --token-amber: #f59e0b;
+  --token-red: #ef4444;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Terminal text */
+.font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Selection color */
+::selection {
+  background: rgba(74, 222, 128, 0.2);
+  color: var(--text-primary);
+}
+
+/* Focus ring */
+*:focus-visible {
+  outline: 1px solid var(--accent-green);
+  outline-offset: 2px;
+}
