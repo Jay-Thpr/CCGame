@@ -11,53 +11,31 @@ export function TerminalWindow({ context, children }: TerminalWindowProps) {
   return (
     <div
       className={cn(
-        'flex flex-col rounded-lg border overflow-hidden h-full',
+        'scanlines relative flex h-full flex-col overflow-hidden rounded-md border border-border/50',
         'shadow-lg'
       )}
-      style={{
-        borderColor: 'var(--terminal-border)',
-        background: 'var(--terminal-bg)',
-      }}
+      style={{ background: 'var(--terminal-bg)' }}
     >
-      {/* Title bar */}
+      {/* macOS-style header */}
       <div
-        className={cn(
-          'flex items-center gap-2 px-4 py-3 border-b',
-          'flex-shrink-0'
-        )}
-        style={{
-          borderColor: 'var(--terminal-border)',
-          background: 'var(--surface)',
-        }}
+        className="flex items-center gap-2 border-b border-border/30 px-4 py-2.5 flex-shrink-0"
+        style={{ background: 'var(--terminal-header)' }}
       >
-        {/* Traffic light buttons */}
         <div className="flex gap-1.5">
-          <div className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors cursor-pointer" />
-          <div className="w-3 h-3 rounded-full bg-amber-500/80 hover:bg-amber-500 transition-colors cursor-pointer" />
-          <div className="w-3 h-3 rounded-full bg-green-500/80 hover:bg-green-500 transition-colors cursor-pointer" />
+          <div className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <div className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <div className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
         </div>
-
-        {/* Path/context */}
-        <span
-          className="text-xs font-mono ml-2 flex-1 truncate"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          {context}
-        </span>
-
-        {/* User label */}
-        <span
-          className="text-xs font-mono flex-shrink-0"
-          style={{ color: 'var(--text-muted)' }}
-        >
+        <div className="flex-1 text-center">
+          <span className="font-mono text-[11px] text-muted-foreground/70">{context}</span>
+        </div>
+        <span className="w-14 font-mono text-[11px] text-right text-muted-foreground/40">
           claude
         </span>
       </div>
 
       {/* Terminal body */}
-      <div className="flex-1 p-4 overflow-auto font-mono text-sm">
-        {children}
-      </div>
+      <div className="flex-1 overflow-auto p-4 font-mono text-sm">{children}</div>
     </div>
   )
 }

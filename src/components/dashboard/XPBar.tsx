@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { getLevelFromXP, getXPProgress, getXPToNextLevel } from '@/lib/xp'
 

@@ -1,4 +1,5 @@
 import type { GameState, ChallengeResult } from './types'
+import { getChallengesByWorld } from './challenges'
 
 const STORAGE_KEY = 'claude-code-game-state'
 
@@ -14,12 +15,12 @@ const WORLD_ORDER = [
 
 const BADGE_CONDITIONS: Record<
   string,
-  (challengeId: string, result: ChallengeResult) => boolean
+  (_challengeId: string, result: ChallengeResult) => boolean
 > = {
-  'first-blood': (challengeId, result) => result.attempts === 1 && result.status === 'complete',
-  'one-shot': (challengeId, result) => result.attempts === 1 && result.bestScore?.oneShot === true,
-  'speed-demon': (challengeId, result) => result.bestScore?.speedBonus === true,
-  'token-miser': (challengeId, result) => result.bestScore?.tokenEfficiencyRating === 3,
+  'first-blood': (_challengeId, result) => result.attempts === 1 && result.status === 'complete',
+  'one-shot': (_challengeId, result) => result.attempts === 1 && result.bestScore?.oneShot === true,
+  'speed-demon': (_challengeId, result) => result.bestScore?.speedBonus === true,
+  'token-miser': (_challengeId, result) => result.bestScore?.tokenEfficiencyRating === 3,
 }
 
 export function initializeGameState(): GameState {
@@ -157,12 +158,48 @@ export function checkAndAwardBadges(
     badgeMap['streak-5'] = true
   }
 
-  // Check world-complete badge (awarded when any world reaches 'complete' status)
-  // This is context-dependent and would be checked elsewhere
-  // Placeholder for completeness
+  // Check world-complete badge: any world has status === 'complete'
+  if (!badgeMap['world-complete']) {
+    const anyWorldComplete = Object.values(state.worlds).some(
+      (w) => w.status === 'complete'
+    )
+    if (anyWorldComplete) {
+      updatedBadges.push('world-complete')
+      badgeMap['world-complete'] = true
+    }
+  }
 
-  // Check ghost badge (all challenges in a world completed)
-  // This would also be context-dependent
+  // Check full-send badge: all worlds have status === 'complete'
+  if (!badgeMap['full-send']) {
+    const allWorldsComplete = Object.values(state.worlds).every(
+      (w) => w.status === 'complete'
+    )
+    if (allWorldsComplete) {
+      updatedBadges.push('full-send')
+      badgeMap['full-send'] = true
+    }
+  }
+
+  // Check hooks-master badge: all world-6 challenges have bestScore.oneShot === true
+  if (!badgeMap['hooks-master'] && state.worlds['world-6']) {
+    const world6Challenges = getChallengesByWorld('world-6')
+    if (world6Challenges.length > 0) {
+      const allOneShot = world6Challenges.every((c) => {
+        const cr = state.worlds['world-6'].challenges[c.id]
+        return cr?.bestScore?.oneShot === true
+      })
+      if (allOneShot) {
+        updatedBadges.push('hooks-master')
+        badgeMap['hooks-master'] = true
+      }
+    }
+  }
+
+  // Check ghost badge: one-shot with no hint viewed
+  if (!badgeMap['ghost'] && result.bestScore?.oneShot === true && result.hintViewed === false) {
+    updatedBadges.push('ghost')
+    badgeMap['ghost'] = true
+  }
 
   return updatedBadges
 }

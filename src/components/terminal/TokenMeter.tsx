@@ -5,9 +5,10 @@ import { cn } from '@/lib/utils'
 interface TokenMeterProps {
   currentLength: number
   optimalLength: number
+  hasAntiKeyword?: boolean
 }
 
-export function TokenMeter({ currentLength, optimalLength }: TokenMeterProps) {
+export function TokenMeter({ currentLength, optimalLength, hasAntiKeyword = false }: TokenMeterProps) {
   const percentage = Math.min(
     (currentLength / optimalLength) * 100,
     300
@@ -17,8 +18,8 @@ export function TokenMeter({ currentLength, optimalLength }: TokenMeterProps) {
   let fillColor = 'var(--accent-green)'
   let textColor = 'var(--accent-green)'
 
-  if (percentage > 200) {
-    // Over 200% - red
+  if (hasAntiKeyword || percentage > 200) {
+    // Anti-keyword detected or over 200% - red
     fillColor = 'var(--accent-red)'
     textColor = 'var(--accent-red)'
   } else if (percentage > 100) {

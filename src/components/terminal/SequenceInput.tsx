@@ -112,7 +112,6 @@ export function SequenceInput({
                   background: 'transparent',
                   color: 'var(--text-primary)',
                   borderColor: 'var(--text-secondary)',
-                  borderOpacity: '0.3',
                 }}
               >
                 <span

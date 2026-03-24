@@ -52,7 +52,8 @@ const world3Challenges: Challenge[] = [
       oneShotBonus: 50,
       speedBonusXP: 20,
       speedThresholdSeconds: 15,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 100
     }
   },
   {
@@ -101,7 +102,8 @@ const world3Challenges: Challenge[] = [
       oneShotBonus: 50,
       speedBonusXP: 20,
       speedThresholdSeconds: 25,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 200
     }
   },
   {
@@ -155,7 +157,8 @@ const world3Challenges: Challenge[] = [
       oneShotBonus: 50,
       speedBonusXP: 20,
       speedThresholdSeconds: 15,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 100
     }
   },
   {
@@ -204,7 +207,8 @@ const world3Challenges: Challenge[] = [
       oneShotBonus: 55,
       speedBonusXP: 20,
       speedThresholdSeconds: 30,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 200
     }
   },
   {
@@ -253,7 +257,8 @@ const world3Challenges: Challenge[] = [
       oneShotBonus: 55,
       speedBonusXP: 20,
       speedThresholdSeconds: 35,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 200
     }
   }
 ];

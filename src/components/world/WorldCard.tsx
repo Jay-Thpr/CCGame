@@ -1,148 +1,137 @@
 'use client'
 
+import { Lock, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import { Lock, CheckCircle, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { type WorldInfo, type WorldProgress } from '@/lib/types'
+import type { WorldInfo, WorldProgress } from '@/lib/types'
 
 interface WorldCardProps {
   world: WorldInfo
   progress: WorldProgress | undefined
-  index: number
+  playerLevel: number
+  onClick: () => void
 }
 
-export function WorldCard({ world, progress, index }: WorldCardProps) {
+export function WorldCard({ world, progress, onClick }: WorldCardProps) {
   const status = progress?.status ?? 'locked'
   const isLocked = status === 'locked'
   const isComplete = status === 'complete'
-  const isActive = status === 'active'
+  const isInProgress = status === 'active'
 
   // Count completed challenges
   const completedCount = Object.values(progress?.challenges ?? {}).filter(
     (c) => c.status === 'complete'
   ).length
-  const totalCount = Object.keys(progress?.challenges ?? {}).length
+  const totalCount = Object.keys(progress?.challenges ?? {}).length || 5
 
-  const isComingSoon = world.phase !== 'v1'
+  // World index derived from id (world-1 → 1)
+  const worldNum = parseInt(world.id.replace('world-', ''), 10)
 
-  return (
-    <Link href={isLocked ? '#' : `/world/${world.id}`}>
-      <div
+  const cardClassName = cn(
+    'group relative flex flex-col overflow-hidden rounded-md border transition-all duration-200',
+    isLocked
+      ? 'cursor-not-allowed border-border/30 bg-surface/50'
+      : 'cursor-pointer border-border/50 bg-surface hover:border-border hover:bg-surface-elevated',
+    isComplete && 'border-l-2 border-l-primary',
+    isInProgress && 'border-l-2 border-l-accent'
+  )
+
+  const cardContent = (
+    <div className="flex flex-1 flex-col p-5">
+      {/* Header row */}
+      <div className="mb-4 flex items-center justify-between">
+        <span
+          className={cn(
+            'font-mono text-[10px] uppercase tracking-widest',
+            isLocked ? 'text-muted-foreground/50' : 'text-muted-foreground'
+          )}
+        >
+          World {worldNum.toString().padStart(2, '0')}
+        </span>
+
+        {isLocked ? (
+          <Lock className="h-3.5 w-3.5 text-muted-foreground/40" />
+        ) : isComplete ? (
+          <span className="font-mono text-[10px] uppercase tracking-wider text-primary">
+            Complete
+          </span>
+        ) : isInProgress ? (
+          <span className="font-mono text-[10px] uppercase tracking-wider text-accent">
+            In Progress
+          </span>
+        ) : null}
+      </div>
+
+      {/* Title and description */}
+      <h3
         className={cn(
-          'rounded-lg border-2 p-6 transition-all duration-200',
-          'hover:shadow-lg',
-          isActive &&
-            'hover:border-opacity-100 cursor-pointer transform hover:scale-102',
-          isComplete && 'cursor-pointer opacity-85 hover:opacity-100',
-          isLocked && 'cursor-not-allowed opacity-60',
-          isActive ? 'border-opacity-100' : 'border-opacity-50'
+          'mb-1 text-base font-medium',
+          isLocked ? 'text-foreground/40' : 'text-foreground'
         )}
-        style={{
-          borderColor: isActive
-            ? 'var(--accent-green)'
-            : isComplete
-              ? '#4ade80'
-              : 'var(--terminal-border)',
-          background: isActive
-            ? 'rgba(74, 222, 128, 0.08)'
-            : isComplete
-              ? 'rgba(74, 222, 128, 0.04)'
-              : 'var(--surface)',
-        }}
       >
-        <div className="flex items-start justify-between gap-4">
-          {/* Left content */}
-          <div className="flex-1 space-y-3">
-            {/* World number and status icon */}
-            <div className="flex items-center gap-3">
-              <div
-                className="text-sm font-semibold uppercase tracking-widest"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                World {index + 1}
-              </div>
+        {world.name}
+      </h3>
+      <p
+        className={cn(
+          'text-sm leading-relaxed',
+          isLocked ? 'text-muted-foreground/40' : 'text-muted-foreground'
+        )}
+      >
+        {world.tagline}
+      </p>
 
-              {isComplete && (
-                <CheckCircle
-                  size={16}
-                  style={{ color: 'var(--accent-green)' }}
+      {/* Progress indicator */}
+      <div className="mt-auto pt-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {/* Progress dots */}
+            <div className="flex gap-1">
+              {Array.from({ length: totalCount }).map((_, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    'h-1 w-3 rounded-full transition-colors',
+                    i < completedCount
+                      ? isComplete
+                        ? 'bg-primary'
+                        : 'bg-accent'
+                      : isLocked
+                        ? 'bg-border/30'
+                        : 'bg-border'
+                  )}
                 />
-              )}
-              {isLocked && <Lock size={16} style={{ color: 'var(--text-muted)' }} />}
-
-              {isComingSoon && (
-                <div
-                  className="px-2 py-1 rounded text-xs font-semibold"
-                  style={{
-                    background: 'rgba(245, 158, 11, 0.2)',
-                    color: 'var(--amber)',
-                  }}
-                >
-                  Coming Soon
-                </div>
-              )}
+              ))}
             </div>
-
-            {/* Title */}
-            <div>
-              <h3
-                className="text-2xl font-bold font-sans"
-                style={{
-                  color: isActive ? 'var(--accent-green)' : 'var(--text-primary)',
-                }}
-              >
-                {world.name}
-              </h3>
-              <p
-                className="text-sm mt-1"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                {world.tagline}
-              </p>
-            </div>
-
-            {/* Description */}
-            <p
-              className="text-sm leading-relaxed"
-              style={{ color: 'var(--text-muted)' }}
+            <span
+              className={cn(
+                'font-mono text-xs tabular-nums',
+                isLocked ? 'text-muted-foreground/40' : 'text-muted-foreground'
+              )}
             >
-              {world.description}
-            </p>
-
-            {/* Progress (for unlocked worlds) */}
-            {!isLocked && progress && totalCount > 0 && (
-              <div className="flex items-center gap-3 pt-2">
-                <div className="flex-1 bg-gray-700 rounded-full h-1.5">
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: `${(completedCount / totalCount) * 100}%`,
-                      background: 'var(--accent-green)',
-                    }}
-                  />
-                </div>
-                <div
-                  className="text-xs font-mono"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  {completedCount}/{totalCount}
-                </div>
-              </div>
-            )}
+              {completedCount}/{totalCount}
+            </span>
           </div>
 
-          {/* Right icon */}
           {!isLocked && (
             <ChevronRight
-              size={24}
-              className="flex-shrink-0 mt-1 transition-transform"
-              style={{
-                color: 'var(--accent-green)',
-              }}
+              className={cn(
+                'h-4 w-4 text-muted-foreground transition-transform duration-200',
+                'group-hover:translate-x-0.5 group-hover:text-foreground'
+              )}
             />
           )}
         </div>
       </div>
+    </div>
+  )
+
+  if (isLocked) {
+    return <div className={cardClassName}>{cardContent}</div>
+  }
+
+  return (
+    <Link href={`/world/${world.id}`} onClick={onClick} className={cardClassName}>
+      {cardContent}
     </Link>
   )
 }

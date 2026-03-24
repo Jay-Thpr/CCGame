@@ -63,12 +63,14 @@ export interface Challenge {
     speedBonusXP: number
     speedThresholdSeconds: number
     tokenEfficiencyBonus: number
+    tokenBudget: number
   }
 }
 
 export interface ChallengeResult {
   status: 'unseen' | 'attempted' | 'complete'
   attempts: number
+  hintViewed: boolean
   bestScore: {
     xp: number
     oneShot: boolean

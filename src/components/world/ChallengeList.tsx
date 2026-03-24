@@ -23,7 +23,7 @@ const typeLabels: Record<string, string> = {
 export function ChallengeList({
   challenges,
   worldProgress,
-  worldId,
+  worldId: _worldId,
 }: ChallengeListProps) {
   return (
     <div className="space-y-3">

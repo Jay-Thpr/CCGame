@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0a;
-  --foreground: #e5e5e5;
-  --surface: #111111;
-  --surface-hover: #1a1a1a;
-  --surface-border: #222222;
-  --accent-green: #4ade80;
-  --accent-green-dim: #22c55e;
-  --accent-amber: #f59e0b;
-  --accent-red: #ef4444;
-  --text-primary: #e5e5e5;
-  --text-secondary: #737373;
-  --text-muted: #525252;
-  --terminal-bg: #0d0d0d;
-  --terminal-border: #1a1a1a;
-  --terminal-cursor: #4ade80;
-  --xp-bar-fill: #4ade80;
-  --xp-bar-bg: #1a1a1a;
-  --token-green: #4ade80;
-  --token-amber: #f59e0b;
-  --token-red: #ef4444;
+  /* Core palette - warm grays, not blue-tinted */
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #0c0c0e;
+  --card-foreground: #fafafa;
+  --popover: #0c0c0e;
+  --popover-foreground: #fafafa;
+
+  /* Primary: phosphor green with subtle warmth */
+  --primary: #22c55e;
+  --primary-foreground: #09090b;
+
+  /* Surfaces with minimal elevation difference */
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #52525b;
+
+  /* Accent: warm terracotta for special highlights */
+  --accent: #d97756;
+  --accent-foreground: #fafafa;
+
+  /* Status colors */
+  --destructive: #dc2626;
+  --destructive-foreground: #fafafa;
+  --warning: #d97706;
+  --warning-foreground: #09090b;
+
+  /* Borders - very subtle */
+  --border: rgba(255, 255, 255, 0.06);
+  --input: rgba(255, 255, 255, 0.06);
+  --ring: #22c55e;
+
+  --radius: 0.375rem;
+
+  /* Sidebar */
+  --sidebar: #0c0c0e;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #22c55e;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-ring: #22c55e;
+
+  /* Game-specific tokens */
+  --surface: #0c0c0e;
+  --surface-elevated: #141416;
+  --surface-hover: #1c1c1f;
+  --success: #22c55e;
+  --terminal-bg: #09090b;
+  --terminal-header: #0f0f11;
+  --cmd-prefix: #39ff14;
+  --glow-primary: rgba(34, 197, 94, 0.15);
+  --glow-accent: rgba(217, 119, 86, 0.15);
+
+  /* Legacy variable aliases — kept for any remaining old components */
+  --terminal-border: rgba(255, 255, 255, 0.06);
+  --text-primary: #fafafa;
+  --text-secondary: #71717a;
+  --text-muted: #52525b;
+  --accent-green: #22c55e;
+  --accent-amber: #d97706;
+  --accent-red: #dc2626;
+  --bg: #09090b;
+  --amber: #d97706;
 }
 
 body {
@@ -45,22 +91,114 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--surface-border);
+  background: var(--border);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: var(--muted-foreground);
 }
 
 /* Selection color */
 ::selection {
-  background: rgba(74, 222, 128, 0.2);
-  color: var(--text-primary);
+  background: rgba(34, 197, 94, 0.2);
+  color: var(--foreground);
 }
 
 /* Focus ring */
 *:focus-visible {
-  outline: 1px solid var(--accent-green);
+  outline: 1px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* Terminal animations */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 4px var(--primary), 0 0 8px var(--glow-primary);
+  }
+  50% {
+    box-shadow: 0 0 8px var(--primary), 0 0 16px var(--glow-primary);
+  }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px) scale(1.1);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.animate-float-up {
+  animation: float-up 1.5s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Terminal text glow effect */
+.terminal-glow {
+  text-shadow: 0 0 4px var(--primary), 0 0 8px var(--glow-primary);
+}
+
+/* Subtle scanline overlay */
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Code syntax colors */
+.syntax-keyword { color: #c084fc; }
+.syntax-string { color: #22c55e; }
+.syntax-number { color: #f59e0b; }
+.syntax-comment { color: #52525b; }
+.syntax-function { color: #60a5fa; }
+.syntax-variable { color: #fafafa; }

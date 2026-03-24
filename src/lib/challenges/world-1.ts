@@ -48,7 +48,8 @@ const world1Challenges: Challenge[] = [
       oneShotBonus: 40,
       speedBonusXP: 20,
       speedThresholdSeconds: 15,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 200
     }
   },
   {
@@ -102,7 +103,8 @@ const world1Challenges: Challenge[] = [
       oneShotBonus: 50,
       speedBonusXP: 20,
       speedThresholdSeconds: 20,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 100
     }
   },
   {
@@ -152,7 +154,8 @@ const world1Challenges: Challenge[] = [
       oneShotBonus: 50,
       speedBonusXP: 20,
       speedThresholdSeconds: 30,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 200
     }
   },
   {
@@ -202,7 +205,8 @@ const world1Challenges: Challenge[] = [
       oneShotBonus: 50,
       speedBonusXP: 20,
       speedThresholdSeconds: 25,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 200
     }
   },
   {
@@ -256,7 +260,8 @@ const world1Challenges: Challenge[] = [
       oneShotBonus: 45,
       speedBonusXP: 20,
       speedThresholdSeconds: 20,
-      tokenEfficiencyBonus: 30
+      tokenEfficiencyBonus: 30,
+      tokenBudget: 100
     }
   }
 ];

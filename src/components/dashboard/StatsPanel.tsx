@@ -13,7 +13,7 @@ export function StatsPanel({
   attempts,
   timeElapsed,
   tokenEfficiency,
-  isComplete,
+  isComplete: _isComplete,
 }: StatsPanelProps) {
   const formatTime = (seconds: number) => {
     if (seconds < 60) return `${seconds}s`

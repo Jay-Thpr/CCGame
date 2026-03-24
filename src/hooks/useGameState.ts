@@ -10,12 +10,13 @@ import {
   checkAndAwardBadges,
 } from '@/lib/game-state'
 import { getLevelFromXP } from '@/lib/xp'
-import { applyTheme, getThemeById } from '@/lib/themes'
+import { applyTheme, getThemeById, THEMES } from '@/lib/themes'
 import { getChallengesByWorld } from '@/lib/challenges'
 
 export function useGameState() {
   const [gameState, setGameState] = useState<GameState | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [newlyUnlockedTheme, setNewlyUnlockedTheme] = useState<string | null>(null)
 
   // Initialize game state on mount
   useEffect(() => {
@@ -66,10 +67,12 @@ export function useGameState() {
         oneShot: boolean
         speedBonus: boolean
         tokenEfficiencyRating: 1 | 2 | 3
+        attempts: number
+        hintViewed: boolean
       }
     ) => {
       updateGameState((state) => {
-        const newState = { ...state }
+        let newState = { ...state }
 
         // Ensure world and challenge exist in state
         if (!newState.worlds[worldId]) {
@@ -83,6 +86,7 @@ export function useGameState() {
           newState.worlds[worldId].challenges[challengeId] = {
             status: 'unseen',
             attempts: 0,
+            hintViewed: false,
             bestScore: null,
             completedAt: null,
           }
@@ -94,6 +98,8 @@ export function useGameState() {
         // Update challenge result
         challengeResult.status = 'complete'
         challengeResult.completedAt = Date.now()
+        challengeResult.attempts = result.attempts
+        challengeResult.hintViewed = result.hintViewed
         challengeResult.bestScore = {
           xp: result.xp,
           oneShot: result.oneShot,
@@ -105,7 +111,24 @@ export function useGameState() {
         newState.player.totalXP += result.xp
 
         // Recalculate level
+        const prevLevel = newState.player.level
         newState.player.level = getLevelFromXP(newState.player.totalXP)
+
+        // Check if a new theme was unlocked
+        if (newState.player.level > prevLevel) {
+          const unlockedTheme = THEMES.find(
+            (t) =>
+              t.unlockLevel === newState.player.level &&
+              !newState.player.unlockedThemes.includes(t.id)
+          )
+          if (unlockedTheme) {
+            newState.player.unlockedThemes = [
+              ...newState.player.unlockedThemes,
+              unlockedTheme.id,
+            ]
+            setNewlyUnlockedTheme(unlockedTheme.name)
+          }
+        }
 
         // Update streak
         if (result.oneShot) {
@@ -126,9 +149,8 @@ export function useGameState() {
         // Check if world is complete (all challenges complete)
         const worldChallenges = getChallengesByWorld(worldId)
         const allChallengesComplete = worldChallenges.every((challenge) => {
-          const challengeResult =
-            newState.worlds[worldId].challenges[challenge.id]
-          return challengeResult?.status === 'complete'
+          const cr = newState.worlds[worldId].challenges[challenge.id]
+          return cr?.status === 'complete'
         })
 
         if (allChallengesComplete) {
@@ -179,5 +201,7 @@ export function useGameState() {
     completeChallenge,
     resetGameState,
     setActiveTheme,
+    newlyUnlockedTheme,
+    dismissThemeUnlock: () => setNewlyUnlockedTheme(null),
   }
 }

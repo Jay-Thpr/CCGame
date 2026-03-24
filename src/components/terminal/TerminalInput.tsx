@@ -63,7 +63,6 @@ export function TerminalInput({
         style={{
           color: 'var(--text-primary)',
           caretColor: 'var(--accent-green)',
-          placeholderColor: 'var(--text-secondary)',
         }}
         autoComplete="off"
         spellCheck="false"

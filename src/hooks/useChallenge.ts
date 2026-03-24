@@ -25,6 +25,7 @@ export function useChallenge(
   const [showHint, setShowHint] = useState(false)
   const [showReplay, setShowReplay] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
+  const [hintViewed, setHintViewed] = useState(false)
   const [earnedXP, setEarnedXP] = useState<number | null>(null)
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null)
 
@@ -72,7 +73,7 @@ export function useChallenge(
     setSequenceOrder(newOrder)
   }, [])
 
-  const submit = useCallback(() => {
+  const submit = useCallback((elapsedSeconds: number = 0) => {
     if (!challenge) return
 
     // Prepare input based on challenge type
@@ -93,8 +94,8 @@ export function useChallenge(
     setEvaluationResult(result)
     setAttempts((prev) => prev + 1)
 
-    // Determine speed bonus (elapsed time check would be passed from parent via props)
-    const speedBonus = false // Will be determined by parent timer
+    // Determine speed bonus from elapsed time
+    const speedBonus = elapsedSeconds > 0 && elapsedSeconds <= challenge.rewards.speedThresholdSeconds
 
     // Set feedback message
     if (result.status === 'success') {
@@ -119,6 +120,7 @@ export function useChallenge(
       // Show hint after 2 failed attempts
       if (attempts + 1 >= 2) {
         setShowHint(true)
+        setHintViewed(true)
       }
 
       // Show replay after 5 attempts
@@ -131,6 +133,7 @@ export function useChallenge(
       // Show hint after 2 failed attempts
       if (attempts + 1 >= 2) {
         setShowHint(true)
+        setHintViewed(true)
       }
 
       // Show replay after 3 failed attempts
@@ -149,6 +152,7 @@ export function useChallenge(
     setShowHint(false)
     setShowReplay(false)
     setIsComplete(false)
+    setHintViewed(false)
     setEarnedXP(null)
     setFeedbackMessage(null)
   }, [])
@@ -176,6 +180,7 @@ export function useChallenge(
     showHint,
     showReplay,
     isComplete,
+    hintViewed,
     earnedXP,
     feedbackMessage,
     setInput,
